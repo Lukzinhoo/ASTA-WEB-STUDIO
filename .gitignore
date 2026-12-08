@@ -3,3 +3,17 @@ node_modules/
 data/
 uploads/
 .vercel
+
+# Credenciais e arquivos locais
+.env
+.env.*
+!.env.example
+.vercel/
+node_modules/
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.bak*
+diagnostico-login.cjs
