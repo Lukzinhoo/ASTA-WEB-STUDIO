@@ -48,6 +48,8 @@ app.use("/api", (req, res, next) => {
 
     const allowed = production
         ? [
+            "https://astawebstudio.online",
+            "https://www.astawebstudio.online",
             "https://asta-web-studio.vercel.app",
             ...[
                 process.env.VERCEL_URL,
@@ -139,6 +141,19 @@ for (const folder of ["css", "js", "assets"]) {
         { dotfiles: "deny" }
     ));
 }
+
+
+// SEO - ARQUIVOS PUBLICOS
+
+app.get("/robots.txt", (req, res) => {
+    res.type("text/plain");
+    res.sendFile(path.join(ROOT, "robots.txt"));
+});
+
+app.get("/sitemap.xml", (req, res) => {
+    res.type("application/xml");
+    res.sendFile(path.join(ROOT, "sitemap.xml"));
+});
 
 app.get("/", (req, res) => {
     res.sendFile(path.join(ROOT, "index.html"));
