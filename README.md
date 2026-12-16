@@ -167,10 +167,6 @@ Nunca compartilhe credenciais ou envie o arquivo `.env` ao GitHub.
 | :--- | :--- |
 | Website | [astawebstudio.online](https://astawebstudio.online) |
 | GitHub | [ASTA-WEB-STUDIO](https://github.com/Lukzinhoo/ASTA-WEB-STUDIO) |
-| Sitemap | [sitemap.xml](https://astawebstudio.online/sitemap.xml) |
-| Robots | [robots.txt](https://astawebstudio.online/robots.txt) |
-
-## Desenvolvedor
 
 <div align="center">
 
