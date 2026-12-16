@@ -1,15 +1,15 @@
-﻿"use strict";
+"use strict";
 
 const express = require("express");
 const session = require("express-session");
 const helmet = require("helmet");
 const path = require("node:path");
 
-const db = require("./database-turso");
-const TursoStore = require("./session-turso");
-const configurarAuth = require("./auth-routes-turso");
-const configurarProjetos = require("./admin-missions-turso");
-const { listarProjetos } = require("./missions-turso");
+const db = require("./database-supabase");
+const SupabaseStore = require("./session-supabase");
+const configurarAuth = require("./auth-routes-supabase");
+const configurarProjetos = require("./admin-missions-supabase");
+const configurarMissions = require("./missions-supabase");
 
 const app = express();
 const ROOT = path.resolve(__dirname, "..");
@@ -67,24 +67,12 @@ app.use("/api", (req, res, next) => {
     next();
 });
 
-const store = new TursoStore(db);
-let initialization;
+const { rateGuard } = require("./security-supabase");
 
-app.use("/api", async (req, res, next) => {
-    try {
-        if (!initialization) {
-            initialization = store.init().catch(error => {
-                initialization = null;
-                throw error;
-            });
-        }
+app.post("/api/auth/login", rateGuard("login", 10, 900));
+app.post("/api/contact", rateGuard("contact", 5, 600));
 
-        await initialization;
-        next();
-    } catch (error) {
-        next(error);
-    }
-});
+const store = new SupabaseStore();
 
 app.use("/api", session({
     name: "asta.sid",
@@ -104,9 +92,9 @@ const exigirAdmin = configurarAuth(app, db, production);
 
 configurarProjetos(app, db, exigirAdmin);
 
-require("./settings-turso")(app, db, exigirAdmin);
-require("./messages-turso")(app, db, exigirAdmin);
-require("./images-turso").configure(app, db, exigirAdmin);
+require("./settings-supabase")(app, db, exigirAdmin);
+require("./messages-supabase")(app, db, exigirAdmin);
+require("./images-supabase").configure(app, db, exigirAdmin);
 
 app.post(
     "/api/admin/missions/:id/refresh-preview",
@@ -118,14 +106,14 @@ app.post(
     }
 );
 
-app.get("/api/missions", listarProjetos);
+configurarMissions(app);
 
 app.get("/api/health", async (req, res) => {
-    await db.execute("SELECT 1");
+    await db.healthCheck();
 
     res.json({
         status: "ok",
-        database: "turso"
+        database: "supabase"
     });
 });
 
@@ -183,7 +171,7 @@ app.use((error, req, res, next) => {
 
 if (require.main === module) {
     app.listen(3000, "127.0.0.1", () => {
-        console.log("ASTA TURSO: http://localhost:3000");
+        console.log("ASTA SUPABASE: http://localhost:3000");
     });
 }
 

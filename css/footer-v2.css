@@ -1,0 +1,180 @@
+#asta-footer-v2 {
+    background: #050506;
+    border-top: 1px solid rgba(239, 0, 29, .18);
+    padding: 64px 6% 26px;
+    color: #f6f5f5;
+    font-family: Inter, sans-serif;
+}
+
+#asta-footer-v2 .asta-footer-grid {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 1fr 1fr;
+    gap: 48px;
+    max-width: 1400px;
+    margin: 0 auto;
+    align-items: start;
+}
+
+#asta-footer-v2 .asta-footer-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 20px;
+}
+
+#asta-footer-v2 .asta-footer-brand > a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-family: Rajdhani, sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: #f6f5f5;
+    text-decoration: none;
+}
+
+#asta-footer-v2 .asta-footer-brand p {
+    color: #bcb7bb;
+    font-size: 13px;
+    line-height: 1.9;
+    max-width: 280px;
+    margin: 0;
+}
+
+#asta-footer-v2 h3 {
+    color: #ef001d;
+    font-family: Rajdhani, sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0 0 22px;
+}
+
+#asta-footer-v2 .asta-footer-column {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 13px;
+}
+
+#asta-footer-v2 .asta-footer-column h3 {
+    margin-bottom: 9px;
+}
+
+#asta-footer-v2 .asta-footer-column a,
+#asta-footer-v2 .asta-footer-handle {
+    color: #bcb7bb;
+    font-size: 13px;
+    text-decoration: none;
+    transition: color .2s ease;
+}
+
+#asta-footer-v2 .asta-footer-column a:hover,
+#asta-footer-v2 .asta-footer-handle:hover {
+    color: #ff263c;
+}
+
+#asta-footer-v2 .asta-footer-social {
+    text-align: center;
+}
+
+#asta-footer-v2 .asta-social-icons {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+#asta-footer-v2 .asta-social-icons a {
+    width: 46px;
+    height: 46px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(239, 0, 29, .06);
+    border: 1px solid rgba(239, 0, 29, .4);
+    border-radius: 6px;
+    color: #ef001d;
+    transition: .25s ease;
+}
+
+#asta-footer-v2 .asta-social-icons svg {
+    width: 22px;
+    height: 22px;
+}
+
+#asta-footer-v2 .asta-social-icons a:hover {
+    color: #fff;
+    background: #ef001d;
+    border-color: #ef001d;
+    box-shadow: 0 0 18px rgba(239, 0, 29, .25);
+    transform: translateY(-3px);
+}
+
+#asta-footer-v2 a:focus-visible {
+    outline: 2px solid #ff263c;
+    outline-offset: 5px;
+}
+
+#asta-footer-v2 .asta-footer-bottom {
+    max-width: 1400px;
+    margin: 46px auto 0;
+    padding-top: 25px;
+    border-top: 1px solid rgba(255,255,255,.09);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+}
+
+#asta-footer-v2 .asta-footer-bottom p {
+    color: #bcb7bb;
+    font-size: 12px;
+    margin: 0;
+}
+
+#asta-footer-v2 .asta-footer-bottom a {
+    color: #ef001d;
+    font-size: 12px;
+    text-decoration: none;
+}
+
+@media (max-width: 1000px) {
+    #asta-footer-v2 .asta-footer-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 38px;
+    }
+}
+
+@media (max-width: 600px) {
+    #asta-footer-v2 {
+        padding: 44px 24px 24px;
+    }
+
+    #asta-footer-v2 .asta-footer-grid {
+        grid-template-columns: 1fr;
+        gap: 36px;
+    }
+
+    #asta-footer-v2 .asta-footer-column {
+        align-items: center;
+        text-align: center;
+    }
+
+    #asta-footer-v2 .asta-footer-bottom {
+        margin-top: 36px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #asta-footer-v2 a {
+        transition: none !important;
+    }
+
+    #asta-footer-v2 .asta-social-icons a:hover {
+        transform: none;
+    }
+}

@@ -1,16 +1,46 @@
-﻿"use strict";
+"use strict";
 
 const crypto = require("node:crypto");
 const { promisify } = require("node:util");
-const { verificarSenha } = require("./auth-turso");
+const { verificarSenha } = require("./auth-supabase");
 
 const scrypt = promisify(crypto.scrypt);
 
 module.exports = function(app, db, auth) {
     const base = "/api/admin/settings";
 
+    const converterSQL = (sql, args = []) => {
+        let index = 0;
+
+        const query = sql.replace(/\?/g, () => {
+            return "$" + (++index);
+        });
+
+        if (index !== args.length) {
+            throw new Error("Parametros SQL inconsistentes.");
+        }
+
+        return query;
+    };
+
     const run = (sql, args = []) =>
-        db.execute({ sql, args });
+        db.query(converterSQL(sql, args), args);
+
+    const executarTransacao = statements =>
+        db.transaction(async client => {
+            const results = [];
+
+            for (const { sql, args = [] } of statements) {
+                results.push(
+                    await client.query(
+                        converterSQL(sql, args),
+                        args
+                    )
+                );
+            }
+
+            return results;
+        });
 
     const text = (v, max) =>
         typeof v === "string" && v.length <= max
@@ -28,7 +58,7 @@ module.exports = function(app, db, auth) {
     };
 
     const ensure = id => run(
-        "INSERT OR IGNORE INTO admin_settings (admin_id) VALUES (?)",
+        "INSERT INTO admin_settings (admin_id) VALUES (?) ON CONFLICT (admin_id) DO NOTHING",
         [id]
     );
 
@@ -64,20 +94,20 @@ module.exports = function(app, db, auth) {
         }
 
         try {
-            await db.batch([
+            await executarTransacao([
                 {
                     sql: "UPDATE admins SET username = ? WHERE id = ?",
                     args: [username, req.admin.id]
                 },
                 {
-                    sql: "INSERT OR IGNORE INTO admin_settings (admin_id) VALUES (?)",
+                    sql: "INSERT INTO admin_settings (admin_id) VALUES (?) ON CONFLICT (admin_id) DO NOTHING",
                     args: [req.admin.id]
                 },
                 {
                     sql: "UPDATE admin_settings SET display_name = ?, avatar = ? WHERE admin_id = ?",
                     args: [name, avatar, req.admin.id]
                 }
-            ], "write");
+            ]);
 
             res.json({
                 success: true,
@@ -86,7 +116,7 @@ module.exports = function(app, db, auth) {
                 avatar
             });
         } catch (error) {
-            if (String(error.code).includes("CONSTRAINT")) {
+            if (error.code === "23505") {
                 return res.status(409).json({
                     error: "Nome de usuario indisponivel."
                 });
@@ -99,12 +129,12 @@ module.exports = function(app, db, auth) {
         const { current_password, new_password } = req.body || {};
 
         if (typeof current_password !== "string" ||
-            current_password.length > 1024 ||
+            current_password.length > 128 ||
             typeof new_password !== "string" ||
             new_password.length < 12 ||
-            new_password.length > 1024) {
+            new_password.length > 128) {
             return res.status(400).json({
-                error: "A nova senha deve ter entre 12 e 1024 caracteres."
+                error: "A nova senha deve ter entre 12 e 128 caracteres."
             });
         }
 
@@ -130,7 +160,7 @@ module.exports = function(app, db, auth) {
             [value, req.admin.id, oldHash]
         );
 
-        if (!updated.rowsAffected) {
+        if (!updated.rowCount) {
             return res.status(409).json({
                 error: "Senha alterada em outra sessao."
             });

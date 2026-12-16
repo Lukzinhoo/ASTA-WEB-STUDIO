@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 
 function validarMissao(dados) {
     if (!dados || typeof dados !== "object" || Array.isArray(dados)) {
@@ -65,6 +65,21 @@ function validarMissao(dados) {
 }
 
 function configurarProjetos(app, db, exigirAdmin) {
+
+    async function executar({ sql, args = [] }) {
+        let index = 0;
+
+        const query = sql.replace(/\?/g, () => {
+            return "$" + (++index);
+        });
+
+        if (index !== args.length) {
+            throw new Error("Parametros SQL inconsistentes.");
+        }
+
+        return db.query(query, args);
+    }
+
     const campos = [
         "title", "category", "description",
         "technologies", "image", "website",
@@ -73,11 +88,11 @@ function configurarProjetos(app, db, exigirAdmin) {
 
     function idValido(valor) {
         const id = Number(valor);
-        return Number.isSafeInteger(id) && id > 0 ? id : null;
+        return Number.isSafeInteger(id) && id > 0 && id <= 2147483647 ? id : null;
     }
 
     app.get("/api/admin/overview", exigirAdmin, async (req, res) => {
-        const projetos = await db.execute(`
+        const projetos = await db.query(`
             SELECT
                 COUNT(*) AS total,
                 SUM(CASE WHEN status = 'published' THEN 1 ELSE 0 END) AS published,
@@ -85,7 +100,7 @@ function configurarProjetos(app, db, exigirAdmin) {
             FROM missions
         `);
 
-        const mensagens = await db.execute(`
+        const mensagens = await db.query(`
             SELECT COUNT(*) AS total
             FROM contact_messages
             WHERE is_read = 0
@@ -102,7 +117,7 @@ function configurarProjetos(app, db, exigirAdmin) {
     });
 
     app.get("/api/admin/missions", exigirAdmin, async (req, res) => {
-        const r = await db.execute(`
+        const r = await db.query(`
             SELECT * FROM missions
             ORDER BY created_at DESC, id DESC
         `);
@@ -117,7 +132,7 @@ function configurarProjetos(app, db, exigirAdmin) {
             return res.status(400).json({ error: "ID invalido." });
         }
 
-        const r = await db.execute({
+        const r = await executar({
             sql: "SELECT * FROM missions WHERE id = ?",
             args: [id]
         });
@@ -136,7 +151,7 @@ function configurarProjetos(app, db, exigirAdmin) {
             return res.status(400).json(resultado);
         }
 
-        const r = await db.execute({
+        const r = await executar({
             sql: `INSERT INTO missions (${campos.join(", ")})
                   VALUES (${campos.map(() => "?").join(", ")})
                   RETURNING *`,
@@ -163,7 +178,7 @@ function configurarProjetos(app, db, exigirAdmin) {
             return res.status(400).json(resultado);
         }
 
-        const r = await db.execute({
+        const r = await executar({
             sql: `UPDATE missions SET
                   ${campos.map(c => `${c} = ?`).join(", ")},
                   updated_at = CURRENT_TIMESTAMP
@@ -190,12 +205,12 @@ function configurarProjetos(app, db, exigirAdmin) {
             return res.status(400).json({ error: "ID invalido." });
         }
 
-        const r = await db.execute({
+        const r = await executar({
             sql: "DELETE FROM missions WHERE id = ?",
             args: [id]
         });
 
-        if (!r.rowsAffected) {
+        if (!r.rowCount) {
             return res.status(404).json({ error: "Projeto nao encontrado." });
         }
 

@@ -11,7 +11,8 @@
                     "js/**",
                     "assets/**",
                     "robots.txt",
-                    "sitemap.xml"
+                    "sitemap.xml",
+                    "certs/supabase-ca.crt"
                 ]
             }
         }

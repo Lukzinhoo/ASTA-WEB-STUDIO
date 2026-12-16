@@ -1,3 +1,3 @@
-﻿"use strict";
+"use strict";
 
-module.exports = require("../server/app-turso");
+module.exports = require("../server/app-supabase");

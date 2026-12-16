@@ -192,3 +192,46 @@ Tecnologia que transforma ideias em realidade.
 Copyright © 2026 ASTA WEB STUDIO.
 
 </div>
+
+## Backend Supabase
+
+- Node.js 24
+- Express
+- PostgreSQL
+- Supabase Storage
+- Vercel
+
+### Desenvolvimento local
+
+Execute npm ci para instalar as dependencias.
+
+Configure as seguintes variaveis no arquivo .env:
+
+- DATABASE_URL
+- SUPABASE_URL
+- SUPABASE_SECRET_KEY
+- SESSION_SECRET
+
+Execute node --env-file=.env scripts/security-migration.cjs
+para preparar a tabela de seguranca.
+
+Execute npm run dev para iniciar o servidor.
+
+Execute npm test para validar o backend.
+
+Os testes criam e removem um administrador temporario.
+Utilize um banco de teste quando possivel.
+
+O arquivo .env nunca deve ser enviado ao GitHub.
+
+### Site oficial
+
+https://astawebstudio.online
+
+### Contato
+
+- Email: astawebstudio@gmail.com
+- Instagram: https://www.instagram.com/astawebstudio/
+- WhatsApp: https://wa.me/5581984017739
+
+O envio SMTP pelo painel permanece opcional.

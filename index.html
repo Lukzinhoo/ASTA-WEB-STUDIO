@@ -102,17 +102,24 @@
   <!-- STRUCTURED DATA -->
   <script type="application/ld+json">
 {
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  "name": "ASTA WEB STUDIO",
-  "url": "https://astawebstudio.online",
-  "description": "Desenvolvimento de sites profissionais, sistemas web, design digital e soluções personalizadas para empresas e empreendedores. Transforme sua presença digital.",
-  "image": "https://astawebstudio.online/assets/asta-banner.png"
+    "@context":  "https://schema.org",
+    "@type":  "Organization",
+    "name":  "ASTA WEB STUDIO",
+    "url":  "https://astawebstudio.online",
+    "description":  "Desenvolvimento de sites profissionais, sistemas web, design digital e soluções personalizadas para empresas e empreendedores. Transforme sua presença digital.",
+    "image":  "https://astawebstudio.online/assets/asta-banner.png",
+    "email":  "astawebstudio@gmail.com",
+    "telephone":  "+5581984017739",
+    "sameAs":  [
+                   "https://www.instagram.com/astawebstudio/"
+               ]
 }
   </script>
 
   <!-- ASTA SEO END -->
 
+  <link rel="stylesheet" href="./css/commercial-links.css?v=1">
+    <link rel="stylesheet" href="/css/footer-v2.css">
 </head>
 
 <body>
@@ -907,6 +914,10 @@
 
         </form>
 
+        <!-- ASTA CONTATOS COMERCIAIS -->
+
+
+
       </div>
     </section>
 
@@ -915,11 +926,13 @@
   <!-- ======================================
        RODAPÉ
   ======================================= -->
-  <footer class="footer">
+  <footer id="asta-footer-v2">
 
-    <div class="container footer-content">
+    <div class="asta-footer-grid">
 
-      <a
+        <div class="asta-footer-brand">
+
+            <a
         href="#inicio"
         class="footer-brand"
         data-sound="click"
@@ -928,22 +941,120 @@
         ASTA WEB STUDIO
       </a>
 
-      <p>
-        © <span id="current-year"></span>
-        ASTA WEB STUDIO.
-      </p>
+            <p>
+                Transformamos ideias em experiências
+                digitais modernas, profissionais
+                e personalizadas.
+            </p>
 
-      <a
-        href="#inicio"
-        class="back-top"
-        data-sound="sword"
-      >
-        Voltar ao topo ↑
-      </a>
+        </div>
+
+        <div class="asta-footer-column">
+
+            <h3>Serviços</h3>
+
+            <a href="#servicos">Desenvolvimento Web</a>
+            <a href="#servicos">Design Digital</a>
+            <a href="#servicos">Projetos Gamer</a>
+            <a href="#servicos">Soluções Personalizadas</a>
+
+        </div>
+
+        <div class="asta-footer-column">
+
+            <h3>Institucional</h3>
+
+            <a href="#inicio">Início</a>
+            <a href="#sobre">Sobre nós</a>
+            <a href="#projetos">Projetos</a>
+            <a href="#servicos">Serviços</a>
+            <a href="#contato">Contato</a>
+
+        </div>
+
+        <div class="asta-footer-social">
+
+            <h3>Conecte-se conosco</h3>
+
+            <div class="asta-social-icons">
+
+                <a href="https://www.instagram.com/astawebstudio/"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   aria-label="Instagram"
+                   title="Instagram">
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.7"
+                         aria-hidden="true">
+                        <rect x="3" y="3" width="18"
+                              height="18" rx="5"/>
+                        <circle cx="12" cy="12" r="4"/>
+                        <circle cx="17.5" cy="6.5"
+                                r="1" fill="currentColor"
+                                stroke="none"/>
+                    </svg>
+
+                </a>
+
+                <a href="https://wa.me/5581984017739"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   aria-label="WhatsApp"
+                   title="WhatsApp">
+
+                    <svg viewBox="0 0 24 24"
+                         fill="currentColor"
+                         aria-hidden="true">
+                        <path d="M12.04 2a9.84 9.84 0 0 0-8.5 14.8L2 22l5.34-1.4A9.9 9.9 0 1 0 12.04 2Zm0 17.99a8.1 8.1 0 0 1-4.13-1.13l-.3-.18-3.17.83.85-3.09-.2-.32a8.2 8.2 0 1 1 6.95 3.89Zm4.5-6.13c-.25-.12-1.46-.72-1.69-.8-.22-.08-.38-.12-.55.12-.16.25-.64.8-.78.97-.14.16-.28.18-.53.06-.25-.13-1.05-.39-2-1.24-.74-.66-1.24-1.48-1.38-1.73-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.16-.25.25-.41.08-.16.04-.31-.02-.43-.06-.12-.55-1.34-.76-1.83-.2-.48-.4-.41-.55-.42h-.47c-.16 0-.43.06-.65.31-.22.25-.86.84-.86 2.05s.88 2.38 1 2.54c.12.16 1.73 2.64 4.19 3.7.58.25 1.04.4 1.39.51.59.19 1.12.16 1.54.1.47-.07 1.46-.6 1.66-1.17.2-.58.2-1.07.14-1.17-.06-.1-.22-.16-.47-.29Z"/>
+                    </svg>
+
+                </a>
+
+                <a href="mailto:astawebstudio@gmail.com"
+                   aria-label="E-mail"
+                   title="E-mail">
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.7"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+                        <rect x="3" y="5" width="18"
+                              height="14" rx="2"/>
+                        <path d="m3 7 9 6 9-6"/>
+                    </svg>
+
+                </a>
+
+            </div>
+
+            <a class="asta-footer-handle"
+               href="https://www.instagram.com/astawebstudio/"
+               target="_blank"
+               rel="noopener noreferrer">
+                @astawebstudio
+            </a>
+
+        </div>
 
     </div>
 
-  </footer>
+    <div class="asta-footer-bottom">
+
+        <p>
+            © 2026 ASTA WEB STUDIO.
+            Todos os direitos reservados.
+        </p>
+
+        <a href="#inicio">Voltar ao topo ↑</a>
+
+    </div>
+
+</footer>
 
 </body>
 </html>

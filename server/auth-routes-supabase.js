@@ -1,12 +1,15 @@
-﻿"use strict";
+"use strict";
 
-const express = require("express");
 const rateLimit = require("express-rate-limit");
+const crypto = require("node:crypto");
 
 const {
     verificarSenha,
-    buscarAdmin
-} = require("./auth-turso");
+    buscarAdmin,
+    exigirAdmin
+} = require("./auth-supabase");
+
+const dummyHash = `scrypt:${crypto.randomBytes(16).toString("hex")}:${crypto.randomBytes(64).toString("hex")}`;
 
 function configurarAuth(app, db, secureCookies = true) {
 
@@ -14,36 +17,11 @@ function configurarAuth(app, db, secureCookies = true) {
         windowMs: 15 * 60 * 1000,
         limit: 10,
         standardHeaders: "draft-7",
-        legacyHeaders: false
-    });
-
-    async function exigirAdmin(req, res, next) {
-        try {
-            if (!req.session?.adminId) {
-                return res.status(401).json({
-                    error: "Autenticacao necessaria."
-                });
-            }
-
-            const resultado = await db.execute({
-                sql: "SELECT id, username FROM admins WHERE id = ?",
-                args: [req.session.adminId]
-            });
-
-            if (!resultado.rows.length) {
-                return res.status(401).json({
-                    error: "Sessao invalida."
-                });
-            }
-
-            req.admin = resultado.rows[0];
-
-            next();
-
-        } catch (error) {
-            next(error);
+        legacyHeaders: false,
+        message: {
+            error: "Muitas tentativas. Tente novamente mais tarde."
         }
-    }
+    });
 
     app.use("/api/auth", (req, res, next) => {
         res.set("Cache-Control", "no-store");
@@ -60,19 +38,21 @@ function configurarAuth(app, db, secureCookies = true) {
                 !username.trim() ||
                 !password ||
                 username.length > 100 ||
-                password.length > 1024
+                password.length > 128
             ) {
                 return res.status(400).json({
                     error: "Informe usuario e senha validos."
                 });
             }
 
-            const admin = await buscarAdmin(db, username);
+            const admin = await buscarAdmin(username);
 
-            if (
-                !admin ||
-                !(await verificarSenha(password, admin.password_hash))
-            ) {
+            const validPassword = await verificarSenha(
+                password,
+                admin?.password_hash || dummyHash
+            );
+
+            if (!admin || !validPassword) {
                 return res.status(401).json({
                     error: "Usuario ou senha incorretos."
                 });
@@ -106,6 +86,7 @@ function configurarAuth(app, db, secureCookies = true) {
     });
 
     app.post("/api/auth/logout", (req, res, next) => {
+
         req.session.destroy(error => {
             if (error) return next(error);
 
@@ -116,7 +97,9 @@ function configurarAuth(app, db, secureCookies = true) {
                 secure: secureCookies
             });
 
-            res.json({ success: true });
+            res.json({
+                success: true
+            });
         });
     });
 

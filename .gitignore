@@ -17,3 +17,5 @@ node_modules/
 *.sqlite3
 *.bak*
 diagnostico-login.cjs
+*.backup
+backup-*/

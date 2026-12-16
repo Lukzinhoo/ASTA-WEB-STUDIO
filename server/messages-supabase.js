@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 
 const rateLimit = require("express-rate-limit");
 const nodemailer = require("nodemailer");
@@ -6,8 +6,38 @@ const nodemailer = require("nodemailer");
 module.exports = function(app, db, auth) {
     const base = "/api/admin/messages";
 
+    const converterSQL = (sql, args = []) => {
+        let index = 0;
+
+        const query = sql.replace(/\?/g, () => {
+            return "$" + (++index);
+        });
+
+        if (index !== args.length) {
+            throw new Error("Parametros SQL inconsistentes.");
+        }
+
+        return query;
+    };
+
     const run = (sql, args = []) =>
-        db.execute({ sql, args });
+        db.query(converterSQL(sql, args), args);
+
+    const executarTransacao = statements =>
+        db.transaction(async client => {
+            const results = [];
+
+            for (const { sql, args = [] } of statements) {
+                results.push(
+                    await client.query(
+                        converterSQL(sql, args),
+                        args
+                    )
+                );
+            }
+
+            return results;
+        });
 
     const text = (v, max) =>
         typeof v === "string" && v.trim() &&
@@ -28,7 +58,7 @@ module.exports = function(app, db, auth) {
     const validId = (req, res, next) => {
         const id = Number(req.params.id);
 
-        if (!Number.isSafeInteger(id) || id < 1) {
+        if (!Number.isSafeInteger(id) || id < 1 || id > 2147483647) {
             return res.status(400).json({
                 error: "ID invalido."
             });
@@ -81,7 +111,7 @@ module.exports = function(app, db, auth) {
     app.get(base, auth, async (req, res) => {
         const messages = await run(`
             SELECT m.*,
-            (SELECT COUNT(*) FROM contact_replies r
+            (SELECT COUNT(*)::integer FROM contact_replies r
              WHERE r.message_id=m.id) AS reply_count,
             (SELECT MAX(sent_at) FROM contact_replies r
              WHERE r.message_id=m.id) AS last_reply_at
@@ -91,10 +121,10 @@ module.exports = function(app, db, auth) {
 
         const counts = await run(`
             SELECT
-            (SELECT COUNT(*) FROM contact_messages) AS total,
-            (SELECT COUNT(*) FROM contact_messages
+            (SELECT COUNT(*)::integer FROM contact_messages) AS total,
+            (SELECT COUNT(*)::integer FROM contact_messages
              WHERE is_read=0) AS unread,
-            (SELECT COUNT(DISTINCT message_id)
+            (SELECT COUNT(DISTINCT message_id)::integer
              FROM contact_replies) AS replied
         `);
 
@@ -136,7 +166,7 @@ module.exports = function(app, db, auth) {
             [req.body.is_read ? 1 : 0, req.messageId]
         );
 
-        if (!result.rowsAffected) return notFound(res);
+        if (!result.rowCount) return notFound(res);
 
         res.json({
             success: true,
@@ -219,23 +249,23 @@ module.exports = function(app, db, auth) {
             }
 
             try {
-                const saved = await db.batch([
+                const saved = await executarTransacao([
                     {
-                        sql: "INSERT INTO contact_replies (message_id,reply,recipient_email) VALUES (?,?,?)",
+                        sql: "INSERT INTO contact_replies (message_id,reply,recipient_email) VALUES (?,?,?) RETURNING id",
                         args: [req.messageId,reply,message.email]
                     },
                     {
                         sql: "UPDATE contact_messages SET is_read=1 WHERE id=?",
                         args: [req.messageId]
                     }
-                ],"write");
+                ]);
 
                 res.status(201).json({
                     success: true,
                     email_sent: true,
                     history_saved: true,
                     message: "Resposta enviada.",
-                    reply_id: Number(saved[0].lastInsertRowid)
+                    reply_id: Number(saved[0].rows[0].id)
                 });
             } catch {
                 res.status(500).json({
@@ -248,7 +278,7 @@ module.exports = function(app, db, auth) {
     );
 
     app.delete(base+"/:id", auth, validId, async (req,res) => {
-        const results = await db.batch([
+        const results = await executarTransacao([
             {
                 sql: "DELETE FROM contact_replies WHERE message_id=?",
                 args: [req.messageId]
@@ -257,9 +287,9 @@ module.exports = function(app, db, auth) {
                 sql: "DELETE FROM contact_messages WHERE id=?",
                 args: [req.messageId]
             }
-        ],"write");
+        ]);
 
-        if (!results[1].rowsAffected) return notFound(res);
+        if (!results[1].rowCount) return notFound(res);
 
         res.json({
             success: true,

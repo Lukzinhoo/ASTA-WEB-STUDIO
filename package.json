@@ -2,13 +2,13 @@
   "name": "asta-web-studio",
   "version": "1.0.0",
   "description": "ASTA WEB STUDIO - Plataforma de gerenciamento de projetos e atendimento.",
-  "main": "server/server.js",
+  "main": "server/app-supabase.js",
   "private": true,
   "type": "commonjs",
   "scripts": {
-    "start": "node server/app-turso.js",
-    "dev": "node --watch server/app-turso.js",
-    "test": "node test-integracao-turso.cjs"
+    "start": "node --env-file-if-exists=.env server/app-supabase.js",
+    "dev": "node --env-file-if-exists=.env --watch server/app-supabase.js",
+    "test": "node --env-file=.env test-supabase.cjs"
   },
   "engines": {
     "node": "24.x"
@@ -20,12 +20,13 @@
   "author": "Lukzinhoo",
   "license": "ISC",
   "dependencies": {
-    "@libsql/client": "^0.18.0",
+    "@supabase/supabase-js": "2.120.1",
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.4",
     "express-session": "^1.19.0",
     "helmet": "^8.3.0",
     "nodemailer": "^10.6.0",
+    "pg": "^8.23.1",
     "playwright": "^1.65.1"
   },
   "overrides": {

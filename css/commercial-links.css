@@ -1,0 +1,57 @@
+
+/* ASTA - CONTATOS COMERCIAIS */
+
+.asta-commercial-links {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 32px auto 0;
+    max-width: 900px;
+}
+
+.asta-commercial-links a {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 20px 14px;
+    border: 1px solid var(--border);
+    background: var(--black-soft);
+    color: var(--white);
+    text-decoration: none;
+    text-align: center;
+    transition: border-color .25s, background .25s;
+}
+
+.asta-commercial-links a:hover {
+    border-color: var(--red);
+    background: rgba(239, 0, 29, .06);
+}
+
+.asta-commercial-links span {
+    color: var(--red-light);
+    font-family: var(--title-font);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.asta-commercial-links strong {
+    font-family: var(--font);
+    font-size: 12px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 700px) {
+    .asta-commercial-links {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .asta-commercial-links a {
+        transition: none;
+    }
+}
